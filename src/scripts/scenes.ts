@@ -130,7 +130,7 @@ export class Scenes {
     // Hubungkan tiap pemain dengan dua rekan terdekat: bentuk tim.
     const done = new Set<string>(); for (const i of nodes) { const a = s.actors[i]!; nodes.filter((j) => j !== i).map((j) => [j, Math.hypot(s.actors[j]!.x - a.x, s.actors[j]!.y - a.y)] as const).sort((q, r) => q[1] - r[1]).slice(0, 3).forEach(([j]) => { const k = i < j ? `${i}-${j}` : `${j}-${i}`; if (done.has(k)) return; done.add(k); const b = s.actors[j]!; s.arcs.add(a.x, 0.04, -a.y, b.x, 0.04, -b.y, c4(ORANGE, 0.85), 2); }); }
     const line = [1, 2, 3, 4].map((i) => s.actors[i]!.x).sort((a, b) => a - b)[1]!; s.arcs.add(line, 0.05, 34, line, 0.05, -34, c4(NAVY, 0.55), 1.4, 0, 0, 1, 0.9);
-    const top: Cam = m ? { p: [0, 96, 50], t: [0, 0, 2], fov: 36, sy: 0.24, wide: 0.86 } : { p: [0, 90, 60], t: [0, 0, 3], fov: 38, sx: 0.46, sy: 0.13 }; s.cam = track([[0, { p: [-34, 9, 30], t: [0, 0, 0], fov: 40, sx: m ? 0 : 0.2 }], [0.16, top], [1, top]], p); s.sway = 0.4; void time;
+    const top: Cam = m ? { p: [-7, 96, 50], t: [-7, 0, 2], fov: 36, sy: 0.24, wide: 0.86 } : { p: [0, 90, 60], t: [0, 0, 3], fov: 38, sx: 0.46, sy: 0.13 }; s.cam = track([[0, { p: [-34, 9, 30], t: [0, 0, 0], fov: 40, sx: m ? 0 : 0.2 }], [0.16, top], [1, top]], p); s.sway = 0.4; void time;
   }
 
   // 6. Rebut, umpan, lari, cetak.
