@@ -1,0 +1,28 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import { copy } from '../i18n/copy';
+const { id, en } = copy;
+---
+<Dasar lang="id" title="Offside | NETIZEN FC" desc={id.notfound.p} path="/404" index={false}>
+  <main class="offside" id="isi">
+    <svg viewBox="0 0 1050 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#17884f">{[0, 2, 4, 6, 8, 10].map((i) => <rect x={i * 87.5} width="87.5" height="680" />)}</g>
+      <g fill="none" stroke="#f4f8ff" stroke-opacity=".6" stroke-width="3"><path d="M525 0V680" /><circle cx="525" cy="340" r="91.5" /><rect x="885" y="138.4" width="165" height="403.2" /><rect x="995" y="248.4" width="55" height="183.2" /><path d="M885 267a91.5 91.5 0 0 0 0 146" /></g>
+      <rect x="812" width="238" height="680" fill="#0b1730" fill-opacity=".38" /><path d="M812 0V680" stroke="#1df27a" stroke-width="6" />
+      <g stroke="#f5c542" stroke-width="5" fill="#0b1730"><circle cx="790" cy="180" r="19" /><circle cx="772" cy="330" r="19" /><circle cx="786" cy="505" r="19" /></g>
+      <circle cx="866" cy="405" r="27" fill="#f97316" stroke="#0b1730" stroke-width="5" /><text x="866" y="413" text-anchor="middle" font-size="23" font-weight="900" fill="#0b1730" font-family="Archivo">404</text>
+    </svg>
+    <div>
+      <h1 class="judul">{id.notfound.h}</h1>
+      <p class="isi" data-t={en.notfound.p}>{id.notfound.p}</p>
+      <a class="tombol" href="/" data-t={en.notfound.back}>{id.notfound.back}</a>
+    </div>
+  </main>
+  <script>
+    if (location.pathname.startsWith('/en')) { document.documentElement.lang = 'en'; document.querySelectorAll<HTMLElement>('[data-t]').forEach((e) => { e.textContent = e.dataset.t!; }); document.querySelector<HTMLAnchorElement>('.tombol')!.href = '/en/'; }
+  </script>
+</Dasar>
+<style is:global>
+  .offside { position: relative; min-height: 100svh; display: grid; align-items: end; background: #15804a; color: var(--kapur); overflow: hidden; } .offside svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .offside > div { position: relative; padding: var(--tepi); padding-bottom: clamp(2rem, 7vh, 5rem); max-width: 60rem; } .offside .judul { font-size: clamp(4.5rem, 17vw, 15rem); } .offside .isi { margin: 1rem 0 1.8rem; font-size: 1.15rem; font-weight: 600; } .offside .tombol { display: inline-flex; align-items: center; text-decoration: none; }
+</style>

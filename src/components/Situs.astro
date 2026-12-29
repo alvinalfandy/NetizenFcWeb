@@ -1,0 +1,222 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import { copy } from '../i18n/copy';
+import match from '../data/match.json';
+import career from '../data/career.json';
+interface Props { lang: 'id' | 'en' }
+const { lang } = Astro.props;
+const t = copy[lang];
+// Nama pengunjung diganti di peramban; bawaannya Alvin.
+const nm = (s: string): string => s.replace(/&/g, '&amp;').replace(/\{n\}/g, '<span data-nama>Alvin</span>');
+const [A, B] = match.teams;
+const minutes: Record<string, string> = { awal: '', kenalan: '0’', mesin: '24’', pikiran: '26’', taktik: '45’', laga: '69’', karier: '', statistik: '', teknologi: '', perjalanan: '', rencana: '', kredit: '90+4’' };
+const nf = (v: number): string => (lang === 'id' ? String(v).replace('.', ',') : String(v));
+const stat = [[t.stats.shotsOn, A.stats.shotsOnTarget, B.stats.shotsOnTarget], [t.stats.shots, A.stats.shots, B.stats.shots], [t.stats.poss + ' %', A.stats.possession, B.stats.possession], [t.stats.passes, A.stats.passesCompleted, B.stats.passesCompleted], [t.stats.saves, 5, 1]] as [string, number, number][];
+const bench = t.roadmap.list, xi = t.roadmap.xi;
+const spot: Record<string, [number, number]> = { GK: [50, 91], LB: [14, 72], CB: [38, 76], LCB: [38, 76], RCB: [62, 76], RB: [86, 72], CDM: [50, 58], LCM: [26, 45], RCM: [74, 45], LW: [16, 23], ST: [50, 12], RW: [84, 23] };
+let cb = 0, cm = 0;
+const slots = xi.map(([no, name, pos]) => ({ no, name, pos, at: spot[pos === 'CB' ? (cb++ ? 'LCB' : 'RCB') : pos === 'CM' ? (cm++ ? 'LCM' : 'RCM') : pos]! }));
+---
+<Dasar lang={lang} title={t.meta.title} desc={t.meta.desc} ogAlt={t.meta.og} path={t.path}>
+  <Fragment slot="head"><link rel="preload" as="image" type="image/webp" href="/poster/awal-0.webp" media="(min-width: 721px) and (min-aspect-ratio: 86/100)" /><link rel="preload" as="image" type="image/webp" href="/poster/awal-0-t.webp" media="(max-width: 720px), (max-aspect-ratio: 85/100)" /></Fragment>
+  <a class="lewati" href="#isi">{t.ui.skip}</a>
+  <div class="layar" aria-hidden="true"><canvas id="panggung"></canvas><div class="poster" id="poster"></div><div class="tabir"></div><div class="tanda" id="tanda"></div></div>
+
+  <div class="muat" id="muat" aria-hidden="true"><ul>{t.ui.loading.map((l) => <li>{l}</li>)}</ul></div>
+
+  <header class="papan">
+    <a class="papan-logo" href="#awal" aria-label={t.ui.home}><img src="/logo-mark.svg" alt="" width="44" height="44" /></a>
+    <div class="papan-skor" id="papan" role="group" aria-label={t.ui.score}>
+      <span class="tim"><img src={`/klub/${A.id}.svg`} alt="" width="22" height="22" /><abbr title={A.name}>{A.short}</abbr></span>
+      <span class="angka"><b id="skor-a">0</b><b id="skor-b">0</b></span>
+      <span class="tim"><abbr title={B.name}>{B.short}</abbr><img src={`/klub/${B.id}.svg`} alt="" width="22" height="22" /></span>
+      <span class="jam" id="jam">00:00</span>
+    </div>
+  </header>
+  <nav class="alat" aria-label={t.ui.menu}>
+    <a class="alat-bahasa" href={t.otherPath} hreflang={t.other} lang={t.other}><span class={lang === 'id' ? 'kini' : ''}>ID</span> <span class={lang === 'en' ? 'kini' : ''}>EN</span><b class="hanya-suara">{t.ui.switchLang}</b></a>
+    <button class="alat-suara" id="suara" type="button" aria-pressed="false" aria-label={t.ui.soundOff} data-on={t.ui.soundOn} data-off={t.ui.soundOff}><i></i><i></i><i></i><i></i></button>
+    <button class="alat-menu" id="buka-menu" type="button" aria-haspopup="dialog" aria-label={t.ui.chapters}><span>{t.ui.menu}</span><i></i></button>
+  </nav>
+
+  <dialog class="menu" id="menu" aria-label={t.ui.chapters}>
+    <form method="dialog"><button class="menu-tutup" type="submit">{t.ui.close}</button></form>
+    <ol>{t.chapters.map(([k, n]) => <li><a href={`#${k}`}><span>{n}</span><i>{minutes[k!]}</i></a></li>)}</ol>
+    <p class="menu-kaki"><a href={t.otherPath} hreflang={t.other} lang={t.other}>{t.ui.switchLang}</a><a href="https://alvinalfandy.dev" rel="author">alvinalfandy.dev</a></p>
+  </dialog>
+
+  <form class="siar" id="siar" autocomplete="off" aria-label={t.ui.barLabel}>
+    <output class="balas" id="balas" for="perintah" hidden></output>
+    <ul class="saran" id="saran" role="listbox" aria-label={t.ui.barLabel} hidden></ul>
+    <span class="siar-nama" data-nama>Alvin</span>
+    <input id="perintah" type="text" enterkeyhint="send" maxlength="28" placeholder={t.ui.barHint} aria-label={t.ui.barLabel} role="combobox" aria-expanded="false" aria-controls="saran" aria-autocomplete="list" />
+    <button type="submit">{t.ui.send}</button>
+  </form>
+
+  <main id="isi">
+    <!-- 1. Hero -->
+    <section class="bab" id="awal" data-bab="awal" data-nada="malam" style="--p:260">
+      <div class="pin">
+        <div class="hero fase" data-at="0 .2">
+          <h1 class="judul">{t.hero.h.map((l) => <span>{l} </span>)}</h1>
+          <p class="isi">{t.hero.p}</p>
+          <form class="gabung" id="gabung" autocomplete="off">
+            <label><span>{t.hero.name}</span><input id="nama" name="nama" type="text" maxlength="14" placeholder="Alvin" enterkeyhint="go" spellcheck="false" /></label>
+            <b aria-hidden="true">!join ST</b>
+            <button type="submit">{t.hero.cta}</button>
+          </form>
+        </div>
+        <p class="hero-catatan fase" data-at="0 .12">{t.hero.note}</p>
+        <a class="gulir fase" data-at="0 .06" href="#kenalan">{t.hero.scroll}</a>
+      </div>
+    </section>
+
+    <!-- 2. Kenalan -->
+    <section class="bab" id="kenalan" data-bab="kenalan" data-nada="malam" style="--p:440">
+      <div class="pin">
+        <div class="kata kiri bawah fase" data-at="0 .26"><h2 class="judul" set:html={nm(t.intro.h)} /><p class="isi">{t.intro.p}</p></div>
+        {t.intro.list.map(([h, p], i) => <div class={`kata ${i % 2 ? 'kanan' : 'kiri'} bawah fase`} data-at={`${(0.29 + i * 0.235).toFixed(3)} ${(0.505 + i * 0.235).toFixed(3)}`}><h3 class="judul">{h}</h3><p class="isi">{p}</p></div>)}
+      </div>
+    </section>
+
+    <!-- 3. Mesin laga -->
+    <section class="bab" id="mesin" data-bab="mesin" data-nada="rumput" style="--p:480">
+      <div class="pin">
+        <div class="kata kiri atas fase" data-at=".04 .5"><h2 class="judul">{t.engine.h}</h2><p class="isi">{t.engine.p}</p></div>
+        <dl class="ukur fase" data-at=".06 .86" id="ukur">{t.engine.live.map((l, i) => <div><dt>{l}</dt><dd data-ukur={i}>0</dd></div>)}</dl>
+        <ul class="fakta kiri atas fase" data-at=".54 .92">{t.engine.facts.map(([n, d]) => <li><b>{n}</b><span>{d}</span></li>)}</ul>
+        <p class="ekor-kata fase" data-at=".66 .92">{t.engine.end}</p>
+      </div>
+    </section>
+
+    <!-- 4. Pikiran pemain -->
+    <section class="bab" id="pikiran" data-bab="pikiran" data-nada="pikiran" style="--p:760">
+      <div class="pin">
+        <div class="kata kiri atas fase" data-at=".02 .17"><h2 class="judul">{t.mind.a[0]}</h2><p class="isi">{t.mind.a[1]}</p></div>
+        <div class="kata kiri atas fase" data-at=".19 .34"><h3 class="judul">{t.mind.b[0]}</h3><p class="isi">{t.mind.b[1]}</p></div>
+        <div class="kata kiri atas fase" data-at=".36 .53"><h3 class="judul">{t.mind.c[0]}</h3><p class="isi">{t.mind.c[1]}</p><p class="rumus">{t.mind.formula}</p></div>
+        <div class="kata kiri atas fase" data-at=".55 .72"><h3 class="judul">{t.mind.d[0]}</h3><p class="isi" set:html={nm(t.mind.d[1]!)} /></div>
+        <ol class="pilihan fase" data-at=".37 .74" id="pilihan" aria-hidden="true"></ol>
+        <div class="gol fase" data-at=".875 1" data-gol="0"><p class="gol-teriak" aria-hidden="true">{t.mind.goal}</p><p class="gol-nama" set:html={nm(t.mind.goalBy)} /><ul>{t.mind.goalInfo.map((g) => <li>{g}</li>)}</ul></div>
+      </div>
+    </section>
+
+    <!-- 5. Papan taktik -->
+    <section class="bab" id="taktik" data-bab="taktik" data-nada="papan" style="--p:230">
+      <div class="pin">
+        <div class="taktik fase" data-at=".14 .97">
+          <div class="taktik-kepala"><h2 class="judul">{t.tactics.h}</h2><p class="isi">{t.tactics.p}</p></div>
+          <div class="taktik-kendali">
+            <fieldset><legend>{t.tactics.formation}</legend><div class="tab" id="pilih-formasi">{['4-3-3', '4-2-3-1', '4-4-2', '3-5-2', '3-4-3', '5-3-2'].map((f, i) => <label><input type="radio" name="formasi" value={f} checked={i === 0} /><span>{f}</span></label>)}</div></fieldset>
+            <fieldset><legend>{t.tactics.style}</legend><div class="tab" id="pilih-gaya">{Object.entries(t.tactics.styles).map(([k, v]) => <label><input type="radio" name="gaya" value={k} checked={k === 'balanced'} /><span>{v[0]}</span></label>)}</div></fieldset>
+            <fieldset><legend>{t.tactics.phase}</legend><div class="tab"><label><input type="radio" name="fase" value="att" checked /><span>{t.tactics.attack}</span></label><label><input type="radio" name="fase" value="def" /><span>{t.tactics.defend}</span></label></div></fieldset>
+          </div>
+          <div class="taktik-hasil" aria-live="polite"><p class="taktik-gaya" id="gaya-teks"></p><dl id="hasil"></dl><p class="kecil" id="hasil-catatan"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Simulasi laga -->
+    <section class="bab" id="laga" data-bab="laga" data-nada="malam" style="--p:560">
+      <div class="pin">
+        <h2 class="sim-judul fase" data-at=".05 .86">{t.sim.h}</h2>
+        {t.sim.words.map(([w, d], i) => <div class="aksi fase" data-at={['.1 .27', '.29 .44', '.46 .63', '.65 .8'][i]}><p class="aksi-kata">{w}</p><p class="aksi-isi" set:html={nm(d!)} /></div>)}
+        <div class="gol fase" data-at=".865 1" data-gol="1"><p class="gol-teriak" aria-hidden="true">{t.mind.goal}</p><p class="gol-nama" set:html={nm('{n} 69’')} /><ul>{[t.mind.goalInfo[0], lang === 'id' ? '89 km/jam' : '89 km/h', lang === 'id' ? '13,4 meter' : '13.4 metres', `xG ${nf(0.48)}`, t.mind.goalInfo[4]].map((g) => <li>{g}</li>)}</ul></div>
+      </div>
+    </section>
+    <section class="bab" id="ulang" data-bab="ulang" data-nada="malam" style="--p:190">
+      <div class="pin">
+        <div class="ulang fase" data-at=".12 .94" id="ulang-ui">
+          <div class="ulang-kepala"><h2 class="judul">{t.replay.h}</h2><p class="isi">{t.replay.p}</p></div>
+          <div class="kartu" id="kartu" aria-live="polite"><p class="kartu-kosong">{t.replay.none}</p></div>
+          <div class="ulang-bawah">
+            <div class="ulang-tombol">
+              <button type="button" id="u-main" class="u-main" aria-label={t.replay.play} data-play={t.replay.play} data-pause={t.replay.pause}></button>
+              <button type="button" id="u-lalu" aria-label={t.replay.prev}>‹</button><button type="button" id="u-lanjut" aria-label={t.replay.next}>›</button>
+              <div class="tab kecil" role="group" aria-label={t.replay.speed}>{[1, 2, 4, 8].map((s) => <button type="button" data-laju={s} aria-pressed={s === 2 ? 'true' : 'false'}>{s}×</button>)}</div>
+              <div class="tab kecil" role="group" aria-label={t.replay.cam}>{Object.entries(t.replay.cams).map(([k, v], i) => <button type="button" data-kamera={k} aria-pressed={i === 0 ? 'true' : 'false'}>{v}</button>)}</div>
+              <div class="tab kecil" role="group" aria-label={t.replay.layers}>{Object.entries(t.replay.layer).map(([k, v]) => <button type="button" data-lapis={k} aria-pressed="false">{v}</button>)}</div>
+            </div>
+            <div class="garis"><div class="garis-tanda" id="garis-tanda"></div><input type="range" id="u-waktu" min="0" max="15158" step="1" value="43" aria-label={t.replay.timeline} /></div>
+            <p class="ulang-kini" id="u-kini" aria-live="off"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Manajemen -->
+    <section class="datar-bab program" id="karier" data-bab="karier" data-nada="kertas">
+      <div class="bungkus">
+        <header class="program-kepala"><h2 class="judul">{t.career.h}</h2><p class="isi" set:html={nm(t.career.p)} /></header>
+        <figure class="karpet"><canvas id="karpet" role="img" aria-label={`${t.career.apps} 416, ${t.career.goals} 161, ${t.career.assists} 31`}></canvas><noscript><img src="/karpet.svg" alt="" width="400" height="120" /></noscript><figcaption><ul>{t.career.legend.map((l, i) => <li class={`k${i}`}>{l}</li>)}</ul><p>{t.career.note}</p></figcaption></figure>
+        <div class="musim" id="klasemen">
+          <div class="musim-pilih"><button type="button" id="m-lalu" aria-label={t.career.prev}>‹</button><label><span>{t.career.season}</span><input type="range" id="musim" min="1" max="12" value="4" step="1" /></label><output id="musim-no" for="musim">4</output><button type="button" id="m-lanjut" aria-label={t.career.next}>›</button></div>
+          <div class="musim-aku" id="musim-aku"></div>
+          <div class="musim-tabel"><h3>{t.career.table}</h3><div class="gulung" tabindex="0" role="region" aria-label={t.career.table}><table><thead><tr><th scope="col">#</th>{t.career.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead><tbody id="tabel">{career.seasons[3]!.table.map((r, i) => <tr class={r[0] === career.seasons[3]!.club ? 'aku' : ''}><td>{i + 1}</td><th scope="row">{career.clubs[r[0]!]![0]}</th>{r.slice(1).map((v) => <td>{v}</td>)}</tr>)}</tbody></table></div></div>
+          <div class="musim-sisi"><h3>{t.career.top}</h3><ol id="top">{career.seasons[3]!.top.map((r) => <li><span>{r[0]}</span><b>{r[2]}</b></li>)}</ol><h3>{t.career.transfers}</h3><ul id="transfer">{career.seasons[3]!.deals.map((d) => <li><span>{d[0]}</span><b>{nf(Math.round((d[3] as number) / 1e5) / 10)} {t.career.million}</b></li>)}</ul></div>
+        </div>
+        <div class="program-kaki">{t.career.facts.map(([h, p]) => <div><h3>{h}</h3><p>{p}</p></div>)}</div>
+      </div>
+    </section>
+
+    <!-- 8. Statistik -->
+    <section class="bab" id="statistik" data-bab="statistik" data-nada="malam" style="--p:560">
+      <div class="pin">
+        <div class="xg fase" data-at=".05 .3" aria-hidden="true"><b>{nf(A.stats.xg).replace(/^1$/, lang === 'id' ? '1,00' : '1.00')}</b><i>xG</i><b>{nf(B.stats.xg)}</b></div>
+        <div class="kata kiri bawah fase" data-at=".06 .3"><h2 class="judul">{t.stats.a[0]}</h2><p class="isi">{t.stats.a[1]}</p></div>
+        <div class="banding fase" data-at=".34 .6"><div class="tab" role="group" aria-label={t.stats.which}>{[A, B].map((x, i) => <button type="button" data-tim={i} aria-pressed={i === 0 ? 'true' : 'false'}>{x.name}</button>)}</div><table><thead class="hanya-suara"><tr><th scope="col">{A.name}</th><td></td><th scope="col">{B.name}</th></tr></thead><tbody>{stat.map(([k, a, b]) => <tr><td>{a}</td><th scope="row">{k}</th><td>{b}</td></tr>)}</tbody></table></div>
+        <div class="kata kiri bawah fase" data-at=".34 .6"><h3 class="judul">{t.stats.b[0]}</h3><p class="isi">{t.stats.b[1]}</p></div>
+        <div class="kata kiri bawah lebar fase" data-at=".66 .97"><h3 class="judul">{t.stats.c[0]}</h3><p class="isi">{t.stats.c[1]} {t.stats.exact}</p></div>
+        <ul class="seribu fase" data-at=".7 .97">{t.stats.out.map((o, i) => <li class={`s${i}`}><b>{[179, 199, 622][i]}</b><span>{o}</span></li>)}</ul>
+      </div>
+    </section>
+
+    <!-- 9. Teknologi -->
+    <section class="bab" id="teknologi" data-bab="teknologi" data-nada="biru" style="--p:620">
+      <div class="pin">
+        <h2 class="judul tek-judul fase" data-at=".03 .8">{t.tech.h}</h2>
+        {t.tech.layers.map(([h, p], i) => <div class="lapis fase" data-at={`${(0.16 + i * 0.128).toFixed(3)} ${(0.282 + i * 0.128).toFixed(3)}`}><b>{i + 1}</b><h3>{h}</h3><p>{p}</p></div>)}
+        <div class="kata kiri atas fase" data-at=".83 1"><h3 class="judul">{t.tech.end[0]}</h3><p class="isi">{t.tech.end[1]}</p><p class="isi">{t.tech.local}</p></div>
+        <dl class="sidik fase" data-at=".83 1"><div><dt>{t.tech.seed}</dt><dd>{match.seed}</dd></div><div><dt>{t.tech.checksum}</dt><dd>{match.checksum}</dd></div><div><dt>{t.tech.ticks}</dt><dd>{lang === 'id' ? '15.159' : '15,159'}</dd></div></dl>
+      </div>
+    </section>
+
+    <!-- 10. Perjalanan -->
+    <section class="datar-bab jurnal" id="perjalanan" data-bab="perjalanan" data-nada="kapur">
+      <div class="bungkus">
+        <header><h2 class="judul">{t.journey.h}</h2><p class="isi">{t.journey.p}</p></header>
+        <div class="lereng">{t.journey.nums.map(([h, a, b, p], i) => { const y = [[(35 / 60), (44 / 60)], [(36.5 / 60), (26 / 60)], [(1.9 / 5), (3.3 / 5)]][i]!; const y0 = 100 - y[0]! * 100, y1 = 100 - y[1]! * 100; return <figure><div class="grafik"><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d={`M0 ${y0}L200 ${y1}`} vector-effect="non-scaling-stroke" /></svg><p class="dari" style={`top:${y0}%`}><span>{t.journey.before}</span><b>{a}</b></p><p class="ke" style={`top:${y1}%`}><span>{t.journey.after}</span><b>{b}</b></p></div><figcaption><h3>{h}</h3><p>{p}</p></figcaption></figure>; })}</div>
+        <dl class="betul">{t.journey.fixes.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        <ul class="uji">{t.journey.tests.map(([n, d]) => <li><b>{n}</b><span>{d}</span></li>)}</ul>
+        <p class="isi tanggal">{t.journey.date}</p>
+      </div>
+    </section>
+
+    <!-- 11. Rencana -->
+    <section class="datar-bab susunan" id="rencana" data-bab="rencana" data-nada="rumput">
+      <div class="bungkus">
+        <div class="susunan-kiri"><h2 class="judul">{t.roadmap.h}</h2><p class="isi">{t.roadmap.p}</p>
+          <div class="cadangan"><h3 class="judul">{t.roadmap.bench}</h3><p class="isi">{t.roadmap.benchP}</p><dl>{bench.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}</dl></div>
+        </div>
+        <div class="lapangan">
+          <svg viewBox="0 0 680 1050" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="676" height="1046" /><path d="M2 525H678" /><circle cx="340" cy="525" r="91.5" /><rect x="138.4" y="2" width="403.2" height="165" /><rect x="248.4" y="2" width="183.2" height="55" /><rect x="138.4" y="883" width="403.2" height="165" /><rect x="248.4" y="993" width="183.2" height="55" /><path d="M267 167a91.5 91.5 0 0 0 146 0M267 883a91.5 91.5 0 0 1 146 0" /></g></svg>
+          <ol>{slots.map((s) => <li style={`left:${s.at[0]}%;top:${s.at[1]}%`} class={s.no === '99' ? 'aku' : ''}><b>{s.no}</b><span>{s.name}</span></li>)}</ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Kredit -->
+    <section class="bab" id="kredit" data-bab="kredit" data-nada="malam" style="--p:420">
+      <div class="pin">
+        <div class="kata kiri bawah fase" data-at=".06 .4"><p class="judul">{t.credits.a[0]}</p><p class="isi">{t.credits.a[1]}</p></div>
+        <div class="akhir fase" data-at=".56 1">
+          <div class="akhir-kiri"><h2 class="judul">{t.credits.h}</h2><p class="isi" set:html={nm(t.credits.p)} />
+            <div class="akhir-tombol"><button type="button" class="tombol" id="simpan-kartu">{t.credits.save}</button><a class="tautan" href="#awal">{t.credits.again}</a></div></div>
+          <div class="akhir-kanan"><p>{t.credits.by}</p><a class="dev" href="https://alvinalfandy.dev" rel="author"><span>{t.credits.dev}</span><small>alvinalfandy.dev</small></a><p class="kecil">{t.credits.status}</p><p class="kecil">{t.credits.colophon}</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="application/json" id="naskah" set:html={JSON.stringify({ lang, ui: t.ui, mind: t.mind, tactics: t.tactics, replay: t.replay, career: t.career, engine: t.engine, credits: t.credits, cmd: t.cmd, roadmap: { bench: '' } }).replace(/</g, '\\u003c')} />
+  <script>import '../scripts/main';</script>
+</Dasar>
