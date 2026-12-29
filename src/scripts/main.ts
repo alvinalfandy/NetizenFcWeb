@@ -113,6 +113,8 @@ function fallbackTick(k: string, p: number): number { const r: Record<string, [n
 
 /** Beri peramban satu giliran untuk menggambar dan menanggapi sentuhan. */
 const rest = (): Promise<void> => new Promise((ok) => { setTimeout(ok, 0); });
+/** Bagian yang dimuat belakangan, dicoba sekali lagi kalau jaringan sempat putus. */
+const ambil = <T>(muat: () => Promise<T>): Promise<T> => muat().catch(() => new Promise((ok) => { setTimeout(ok, 1200); }).then(muat));
 async function light(): Promise<void> {
   if (!gl) { await plain(); return; }
   // Teks dan gambar pembuka lebih dulu; 3D menyusul setelah halaman selesai dimuat.
@@ -121,7 +123,7 @@ async function light(): Promise<void> {
   const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, tier = (navigator.hardwareConcurrency ?? 8) <= 4 || mem <= 3 ? 'low' : mem >= 8 && devicePixelRatio > 1.4 && !matchMedia('(pointer: coarse)').matches ? 'high' : 'mid';
   try {
     const fonts = Promise.all(['900 40px "Archivo"', 'italic 900 40px "Archivo"', '800 40px "Sofia Sans Semi Condensed"'].map((f) => document.fonts.load(f)));
-    const [{ Stage }, { Scenes }] = await Promise.all([import('../stage/stage'), import('./scenes'), fonts]).then(([a, b]) => [a, b] as const); say();
+    const [{ Stage }, { Scenes }] = await Promise.all([ambil(() => import('../stage/stage')), ambil(() => import('./scenes')), fonts]).then(([a, b]) => [a, b] as const); say();
     const s = new Stage($<HTMLCanvasElement>('panggung'), tier); s.calm = calm; say(); await s.build(rest); await rest(); await s.load('/data/laga.bin'); say(); await rest();
     s.players.visitor = state.name; s.bubble.write(state.name); s.players.dress(0, true); await s.warm();
     const c = new Scenes(s, $('tanda')); s.onFrame = (dt, t) => c.run(shown, shownP, dt, t); stage = s; scenes = c; measure(); if (import.meta.env.DEV) Object.assign(window, { nfc: { stage: s, scenes: c, state, go, chapters } });
@@ -131,7 +133,7 @@ async function light(): Promise<void> {
   } catch (e) { console.warn('Panggung 3D tidak bisa dimuat, halaman tampil dengan gambar.', e); await plain(); }
 }
 /** Versi tanpa WebGL: gambar diam per babak, papan taktik dan replay 2D. */
-async function plain(): Promise<void> { root.classList.add('siap', 'tanpa'); try { const { Flat2D } = await import('./flat2d'); const f = new Flat2D(layar); await f.load('/data/laga.bin'); flat = f; } catch (e) { console.warn('Replay tidak bisa dimuat.', e); } }
+async function plain(): Promise<void> { root.classList.add('siap', 'tanpa'); try { const { Flat2D } = await ambil(() => import('./flat2d')); const f = new Flat2D(layar); await f.load('/data/laga.bin'); flat = f; } catch (e) { console.warn('Replay tidak bisa dimuat.', e); } }
 
 // --- Nama pengunjung ---
 const gabung = $<HTMLFormElement>('gabung'), nama = $<HTMLInputElement>('nama');
@@ -143,15 +145,16 @@ gabung.addEventListener('submit', (e) => { e.preventDefault(); setName(nama.valu
 // --- Menu dan suara ---
 const menu = $<HTMLDialogElement>('menu'); $('buka-menu').addEventListener('click', () => { menu.showModal(); lenis?.stop(); }); menu.addEventListener('close', () => lenis?.start());
 const suara = $<HTMLButtonElement>('suara'); let sound: typeof import('./sound') | null = null, audio: AudioContext | null = null;
-suara.addEventListener('click', async () => { audio ??= new AudioContext(); void audio.resume(); const on = suara.getAttribute('aria-pressed') !== 'true'; suara.setAttribute('aria-pressed', String(on)); suara.setAttribute('aria-label', on ? suara.dataset.on! : suara.dataset.off!); sound ??= await import('./sound'); await sound.toggle(on, audio); });
+const tandai = (on: boolean): void => { suara.setAttribute('aria-pressed', String(on)); suara.setAttribute('aria-label', on ? suara.dataset.on! : suara.dataset.off!); };
+suara.addEventListener('click', async () => { audio ??= new AudioContext(); void audio.resume(); const on = suara.getAttribute('aria-pressed') !== 'true'; tandai(on); try { sound ??= await ambil(() => import('./sound')); await sound.toggle(on, audio); } catch (e) { console.warn('Suara tidak bisa dimuat.', e); tandai(false); } });
 onTick((now) => sound?.update(covered ? state.chapter : shown, shownP, state.tick, scenes?.flash ?? 0, now));
 
 const simpan = $<HTMLButtonElement>('simpan-kartu'), simpanTeks = simpan.textContent!;
-simpan.addEventListener('click', async () => { if (simpan.disabled) return; simpan.disabled = true; try { const { saveCard } = await import('./card'); await saveCard(stage); simpan.textContent = T.credits.saved; } catch (e) { console.warn(e); simpan.textContent = T.credits.failed; } simpan.disabled = false; setTimeout(() => { simpan.textContent = simpanTeks; }, 2600); });
+simpan.addEventListener('click', async () => { if (simpan.disabled) return; simpan.disabled = true; try { const { saveCard } = await ambil(() => import('./card')); await saveCard(stage); simpan.textContent = T.credits.saved; } catch (e) { console.warn(e); simpan.textContent = T.credits.failed; } simpan.disabled = false; setTimeout(() => { simpan.textContent = simpanTeks; }, 2600); });
 setupBar(go, (n) => { nama.value = n; setName(n); rename(); lines(true); });
 setupTactics(); setupReplay(() => stage ?? flat);
 document.body.dataset.kini = 'awal'; document.body.dataset.nada = 'malam'; measure(); addEventListener('resize', measure); new ResizeObserver(measure).observe(document.body); document.fonts.ready.then(() => { fontsIn = true; lines(true); measure(); });
 if (location.hash.length > 1) requestAnimationFrame(() => go(location.hash.slice(1)));
 requestAnimationFrame(frame); void light();
 // Bagian datar (karier, perjalanan, rencana) memuat animasinya saat hampir terlihat.
-const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); void import('./pages-ui').then((m) => m.setup()); } }, { rootMargin: '300% 0px' }); for (const c of chapters) if (c.flat) io.observe(c.el);
+const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); void ambil(() => import('./pages-ui')).then((m) => m.setup()).catch((e) => console.warn('Grafik tidak bisa dimuat.', e)); } }, { rootMargin: '300% 0px' }); for (const c of chapters) if (c.flat) io.observe(c.el);

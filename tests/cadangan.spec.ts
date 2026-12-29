@@ -26,6 +26,18 @@ test('kartu grafis terputus di tengah jalan: halaman tetap jalan', async ({ page
   await expect(page.locator('html')).toHaveClass(/tanpa/); await expect(page.locator('.datar2d')).toBeVisible(); await page.click('#u-main'); const t = page.locator('#u-waktu'), a = Number(await t.inputValue()); await expect.poll(async () => Number(await t.inputValue())).toBeGreaterThan(a + 20); expect(galat).toEqual([]);
 });
 
+test('skrip utama gagal terunduh: halaman kembali ke versi baca', async ({ page }) => {
+  await page.route(/\/_a\/Situs.*\.js/, (r) => r.abort()); await page.goto('/'); await expect(page.locator('html')).not.toHaveClass(/js|gl/);
+  for (const s of [copy.id.hero.p, copy.id.engine.p, copy.id.tactics.p, copy.id.stats.c[1]!, copy.id.credits.status]) await expect(page.getByText(s.slice(0, 40)).first()).toBeVisible();
+  await expect(page.locator('#buka-menu')).toBeHidden();
+});
+
+test('bagian yang dimuat belakangan gagal sekali: dicoba lagi', async ({ page }) => {
+  const galat: string[] = []; page.on('pageerror', (e) => galat.push(e.message)); const mulai: Record<string, number> = {}, lolos = new Set<string>();
+  await page.route(/\/_a\/(stage|pages-ui)\..*\.js/, (r) => { const n = /(stage|pages-ui)/.exec(r.request().url())![1]!; mulai[n] ??= Date.now(); if (Date.now() - mulai[n]! < 800) return r.abort(); lolos.add(n); return r.continue(); });
+  await buka(page); await expect(page.locator('html')).not.toHaveClass(/tanpa/); await ke(page, 'karier', 0.4); await expect.poll(() => [...lolos].sort()).toEqual(['pages-ui', 'stage']); await expect.poll(() => page.locator('.karpet canvas').evaluate((c) => (c as HTMLCanvasElement).width)).toBeGreaterThan(300); expect(galat).toEqual([]);
+});
+
 test.describe('gerak dikurangi', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
   test('semua babak lewat menu, tanpa animasi', async ({ page }) => {

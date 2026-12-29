@@ -50,6 +50,8 @@ const ld = {
         c.add('js');
         if (q('(prefers-reduced-motion: reduce)')) c.add('tenang');
         c.add('WebGL2RenderingContext' in window && !/[?&]tanpa3d/.test(location.search) ? 'gl' : 'datar');
+        // Skrip utama gagal terunduh: kembali ke versi baca, sama seperti tanpa JavaScript.
+        addEventListener('error', function (e) { if (/\/_a\/.+\.js/.test(e.target.src)) c.remove('js', 'gl', 'datar'); }, true);
       })(document.documentElement);
     </script>
     <slot name="head" />

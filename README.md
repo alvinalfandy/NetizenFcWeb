@@ -19,7 +19,7 @@ Seluruh halaman adalah satu pertandingan sungguhan: Bekasi United 2-1 Jakarta Ga
 
 ## Menjalankan
 
-Butuh Node.js 22.23 atau lebih baru.
+Butuh Node.js 22.23.4 atau lebih baru.
 
 ```sh
 npm install
@@ -48,7 +48,7 @@ npm run dev
 | `src/data`, `public/data` | Data laga, musim, dan percobaan yang diekspor dari mesin simulasi |
 | `tests` | Interaksi, tata letak, aksesibilitas, kontras, dan versi cadangan |
 
-Tanpa WebGL, halaman memakai gambar diam dengan papan taktik dan replay 2D. Pengaturan gerak dikurangi dihormati, dan naskah lengkap tetap terbaca tanpa JavaScript.
+Tanpa WebGL, halaman memakai gambar diam dengan papan taktik dan replay 2D. Pengaturan gerak dikurangi dihormati, dan naskah lengkap tetap terbaca tanpa JavaScript atau saat skripnya gagal terunduh.
 
 ## Memasang di Vercel
 
