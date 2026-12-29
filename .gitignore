@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+.vercel/
+.env*
+
+# Bahan mentah dan catatan kerja, tetap di komputer lokal
+.claude-handover/
+data-source/
+media/
+tools/pack.mjs
+tools/site-data.mjs
