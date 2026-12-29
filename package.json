@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Website resmi NETIZEN FC, netizenfc.my.id",
+  "description": "Website resmi NETIZEN FC, netizenfc.web.id",
   "engines": {
     "node": ">=22.23.4"
   },

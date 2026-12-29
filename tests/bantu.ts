@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test';
 
+/** Alamat yang harus tertulis di canonical, sitemap, robots, dan gambar bagikan. */
+export const SITUS = 'https://www.netizenfc.web.id';
+
 /** Kumpulkan semua masalah halaman: error konsol, pelanggaran CSP, dan berkas yang hilang. */
 export async function pantau(page: Page): Promise<string[]> {
   const masalah: string[] = [];

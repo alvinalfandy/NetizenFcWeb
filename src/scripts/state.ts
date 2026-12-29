@@ -2,6 +2,8 @@
 import type { Copy } from '../i18n/copy';
 export type Text = Pick<Copy, 'lang' | 'ui' | 'mind' | 'tactics' | 'replay' | 'career' | 'engine' | 'credits' | 'cmd'>;
 export const T = JSON.parse(document.getElementById('naskah')!.textContent!) as Text;
+/** Alamat situs untuk ditulis di gambar, tanpa https dan www. Mengikuti `site` di astro.config.mjs. */
+export const ALAMAT = new URL(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href).host.replace(/^www\./, '');
 export const calm = document.documentElement.classList.contains('tenang');
 export const state = {
   name: 'Alvin', chapter: 'awal', p: 0, tick: 20, narrow: false,

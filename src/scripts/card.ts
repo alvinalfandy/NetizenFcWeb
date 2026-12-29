@@ -1,7 +1,7 @@
 // Kartu pemain: potret 3D pengunjung sebagai nomor 99, disimpan sebagai gambar.
 import type { Stage } from '../stage/stage';
 import { M } from '../stage/ticks';
-import { num, state, T } from './state';
+import { ALAMAT, num, state, T } from './state';
 const W = 1080, H = 1350;
 export async function makeCard(stage: Stage | null): Promise<Blob> {
   await Promise.all(['900 40px "Archivo"', 'italic 900 40px "Archivo"', '700 40px "Sofia Sans Semi Condensed"'].map((f) => document.fonts.load(f)));
@@ -21,7 +21,7 @@ export async function makeCard(stage: Stage | null): Promise<Blob> {
   const nw = Math.min(820, (() => { c.font = '900 168px "Archivo", sans-serif'; return c.measureText(state.name).width * 0.7; })()), bw = nw + 96, by = 838, bh = 196; c.fillStyle = '#1df27a'; c.beginPath(); c.roundRect(56, by, bw, bh, [62, 62, 62, 0]); c.fill(); c.beginPath(); c.moveTo(56, by + bh - 70); c.lineTo(56, by + bh + 46); c.lineTo(132, by + bh - 4); c.closePath(); c.fill(); text(state.name, 104, by + 150, 168, { color: '#0b1730', max: 820, squeeze: 0.7 });
   const me = M.players.find((p) => p.no === 99)!, st = me.st as Record<string, number>, L = T.credits.card; const cells: [string, string][] = [[L[1]!, '2'], [L[2]!, '4'], [L[3]!, `${num(st.km ?? 1.82, 2)} km`], [L[4]!, num(st.r ?? 8, 1)]]; let x = 60;
   for (const [k, v] of cells) { const w = text(v, x, 1172, 104, { color: '#0b1730', italic: true, squeeze: 0.74 }); text(k, x + 4, 1230, 31, { color: '#0b1730', face: '"Sofia Sans Semi Condensed"', weight: 700, squeeze: 1 }); x += Math.max(w + 56, 170); }
-  slab(38, 1262, 706, 58, '#0b1730', 18); text('Bekasi United 2-1 Jakarta Garuda', 76, 1303, 36, { squeeze: 0.82 }); text('netizenfc.my.id', 1030, 1304, 36, { align: 'right', color: '#0b1730', squeeze: 0.84 });
+  slab(38, 1262, 706, 58, '#0b1730', 18); text('Bekasi United 2-1 Jakarta Garuda', 76, 1303, 36, { squeeze: 0.82 }); text(ALAMAT, 1030, 1304, 36, { align: 'right', color: '#0b1730', squeeze: 0.84 });
   slab(38, 48, 292, 64, '#f4f8ff', 20); text('NETIZEN FC', 72, 95, 42, { color: '#0b1730', squeeze: 0.76, max: 222 });
   return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('kartu kosong'))), 'image/jpeg', 0.93));
 }

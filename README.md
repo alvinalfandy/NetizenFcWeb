@@ -1,6 +1,6 @@
 # NETIZEN FC, situs resmi
 
-Situs untuk [NETIZEN FC](https://netizenfc.my.id), simulasi sepak bola yang dimainkan bersama lewat kolom komentar.
+Situs untuk [NETIZEN FC](https://www.netizenfc.web.id), simulasi sepak bola yang dimainkan bersama lewat kolom komentar.
 
 ![Dari kolom komentar menjadi legenda](public/og-id.jpg)
 
@@ -53,9 +53,9 @@ Tanpa WebGL, halaman memakai gambar diam dengan papan taktik dan replay 2D. Peng
 ## Memasang di Vercel
 
 1. Impor repo ini. Pengaturannya sudah ada di `vercel.json`, jadi tidak perlu diubah.
-2. Tambahkan domain `netizenfc.my.id` di menu Domains, lalu ikuti catatan DNS yang ditampilkan.
+2. Tambahkan domain `netizenfc.web.id` di menu Domains, lalu ikuti catatan DNS yang ditampilkan. Alamat utamanya `www.netizenfc.web.id`; yang tanpa `www` diarahkan ke sana.
 
-Alamat situs untuk canonical, sitemap, dan gambar bagikan diatur satu kali di `astro.config.mjs` (`site`). Kalau skrip di kepala halaman berubah, jalankan `npm run build` dan simpan `vercel.json` yang ikut diperbarui.
+Alamat situs diatur satu kali di `astro.config.mjs` (`site`): canonical, sitemap, robots, dan kartu pemain mengikutinya. Kalau alamatnya berganti, buat ulang gambar bagikan dengan `node tools/gambar.mjs og` dan sesuaikan `SITUS` di `tests/bantu.ts`. Kalau skrip di kepala halaman berubah, jalankan `npm run build` dan simpan `vercel.json` yang ikut diperbarui.
 
 ## Kredit
 

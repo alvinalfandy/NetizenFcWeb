@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://netizenfc.my.id',
+  site: 'https://www.netizenfc.web.id',
   output: 'static',
   trailingSlash: 'ignore',
   i18n: { defaultLocale: 'id', locales: ['id', 'en'], routing: { prefixDefaultLocale: false } },

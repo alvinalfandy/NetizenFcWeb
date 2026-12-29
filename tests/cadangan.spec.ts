@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { copy } from '../src/i18n/copy';
-import { buka, ke, pantau } from './bantu';
+import { buka, ke, pantau, SITUS } from './bantu';
 
 test('tanpa WebGL: gambar diam, papan taktik dan replay 2D, kartu tetap terunduh', async ({ page }) => {
   const masalah = await pantau(page); const unduh: string[] = []; page.on('request', (r) => { if (/stage\.|arena\./.test(r.url())) unduh.push(r.url()); });
@@ -74,13 +74,13 @@ test('halaman 404 dua bahasa', async ({ page }) => {
 
 test('SEO: meta, bahasa, gambar bagikan, sitemap, dan robots', async ({ page, request }) => {
   const ambil = async (u: string): Promise<string> => { const r = await request.get(u); expect(r.status(), u).toBe(200); return r.text(); };
-  expect(await ambil('/robots.txt')).toContain('Sitemap: https://netizenfc.my.id/sitemap-index.xml'); expect(await ambil('/sitemap-index.xml')).toContain('https://netizenfc.my.id/sitemap-0.xml'); const peta = await ambil('/sitemap-0.xml'); for (const u of ['https://netizenfc.my.id/', 'https://netizenfc.my.id/en/']) expect(peta).toContain(`<loc>${u}</loc>`); expect(peta).not.toContain('404');
+  expect(await ambil('/robots.txt')).toContain(`Sitemap: ${SITUS}/sitemap-index.xml`); expect(await ambil('/sitemap-index.xml')).toContain(`${SITUS}/sitemap-0.xml`); const peta = await ambil('/sitemap-0.xml'); for (const u of [`${SITUS}/`, `${SITUS}/en/`]) expect(peta).toContain(`<loc>${u}</loc>`); expect(peta).not.toContain('404');
   for (const [lang, url] of [['id', '/'], ['en', '/en/']] as const) {
     await page.goto(url); const isi = (s: string, a = 'content'): Promise<string | null> => page.locator(s).getAttribute(a);
     expect(await page.title()).toBe(copy[lang].meta.title); const d = (await isi('meta[name="description"]'))!; expect(d.length).toBeGreaterThan(70); expect(d.length).toBeLessThan(165);
-    expect(await isi('link[rel="canonical"]', 'href')).toBe(`https://netizenfc.my.id${url}`); for (const h of ['id', 'en', 'x-default']) await expect(page.locator(`link[hreflang="${h}"][rel="alternate"]`)).toHaveCount(1);
+    expect(await isi('link[rel="canonical"]', 'href')).toBe(`${SITUS}${url}`); for (const h of ['id', 'en', 'x-default']) await expect(page.locator(`link[hreflang="${h}"][rel="alternate"]`)).toHaveCount(1);
     await expect(page.locator('h1')).toHaveCount(1); const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!); expect(ld['@graph'].map((g: { '@type': string }) => g['@type'])).toEqual(['WebSite', 'VideoGame', 'Person']);
-    const og = (await isi('meta[property="og:image"]'))!.replace('https://netizenfc.my.id', ''), m = await sharp(await (await request.get(og)).body()).metadata(); expect([m.width, m.height]).toEqual([1200, 630]); expect(await isi('meta[property="og:image:alt"]')).toBeTruthy();
+    const og = (await isi('meta[property="og:image"]'))!.replace(SITUS, ''), m = await sharp(await (await request.get(og)).body()).metadata(); expect([m.width, m.height]).toEqual([1200, 630]); expect(await isi('meta[property="og:image:alt"]')).toBeTruthy();
   }
   const w = JSON.parse(await ambil('/site.webmanifest')) as { icons: { src: string }[] }; for (const i of w.icons) expect((await request.get(i.src)).status(), i.src).toBe(200);
 });

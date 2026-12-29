@@ -17,7 +17,7 @@ if (semua || mau.includes('ikon')) {
 
 if (semua || mau.includes('poster') || mau.includes('og')) {
   const b = await chromium.launch({ channel: 'chrome', args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11'] });
-  const h = await b.newPage({ viewport: { width: 1280, height: 720 } }); await h.goto('http://127.0.0.1:4321/'); await h.waitForFunction(() => window.nfc && document.documentElement.classList.contains('siap'));
+  const h = await b.newPage({ viewport: { width: 1280, height: 720 } }); await h.goto('http://localhost:4321/'); await h.waitForFunction(() => window.nfc && document.documentElement.classList.contains('siap'));
   const potret = (a) => h.evaluate(({ ch, p, sempit, w, t }) => {
     const { stage, scenes, state } = window.nfc, dulu = state.narrow, cv = document.createElement('canvas'); cv.width = w; cv.height = t; state.narrow = sempit;
     try { stage.shoot(w, t, () => { for (let i = 0; i < 20; i++) scenes.run(ch, p, 0.1, 2); stage.hypeNow = stage.hype; }, cv.getContext('2d')); } finally { state.narrow = dulu; }
