@@ -20,7 +20,7 @@ for (const [w, h] of [[1280, 720], [390, 844]] as const) test(`teks terbaca di a
       }
       const st = document.createElement('style'); st.id = 'sembunyi'; st.textContent = '* { color: transparent !important; text-decoration-color: transparent !important; transition: none !important; }'; document.head.append(st); return out;
     });
-    const { data, info } = await sharp(await page.screenshot({ type: 'png' })).removeAlpha().raw().toBuffer({ resolveWithObject: true }); await page.evaluate(() => document.getElementById('sembunyi')!.remove()); baris += teks.length;
+    const { data, info } = await sharp(await page.screenshot({ type: 'jpeg', quality: 95 })).removeAlpha().raw().toBuffer({ resolveWithObject: true }); await page.evaluate(() => document.getElementById('sembunyi')!.remove()); baris += teks.length;
     for (const x of teks) {
       const a = terang(x.c[0]!, x.c[1]!, x.c[2]!), butuh = x.besar ? 3 : 4.5, [x0, y0, lebar, tinggi] = x.r as [number, number, number, number], tepi = Math.round(tinggi * 0.14); let n = 0, kurang = 0;
       for (let y = y0 + tepi; y < y0 + tinggi - tepi; y += 2) for (let q = x0; q < x0 + lebar; q += 2) { const i = (y * info.width + q) * 3, b = terang(data[i]!, data[i + 1]!, data[i + 2]!); n++; if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < butuh) kurang++; }
