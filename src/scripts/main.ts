@@ -11,6 +11,7 @@ import { setupBar } from './bar';
 import { setupTactics } from './tactics-ui';
 import { setupReplay } from './replay-ui';
 
+import { LUNAK, penggambar } from './grafis';
 const root = document.documentElement, $ = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
 const gl = root.classList.contains('gl'), moments = { before: MO.before, umpan: MO.umpan };
 interface Chapter { el: HTMLElement; key: string; flat: boolean; top: number; h: number; phases: { el: HTMLElement; a: number; b: number; on: boolean }[]; p: number }
@@ -103,7 +104,7 @@ function ownerName(e: number): string { let id = -1; for (const [t, i, q] of M.l
 const gauge = (r: { kmh: number; cm: number; owner: number }): void => { ukur[0]!.textContent = `${num(Math.round(r.kmh))} ${T.engine.kmh}`; ukur[1]!.textContent = `${num(Math.round(r.cm))} ${T.engine.cm}`; ukur[2]!.textContent = r.owner >= 0 && r.owner < 22 ? ownerName(r.owner) : T.engine.loose; };
 let calmKey = '', calmAt = 0, posterKey = '';
 /** Gambar diam untuk perangkat tanpa WebGL, dimuat hanya saat babaknya tampil. */
-function still2d(ch: string, i: number): void { const key = `${ch}-${i}${state.narrow ? '-t' : ''}`; if (key === posterKey || !STOPS[ch]) return; posterKey = key; const im = new Image(); im.onload = () => { if (posterKey === key) $('poster').style.backgroundImage = `url("/poster/${key}.webp")`; }; im.src = `/poster/${key}.webp`; }
+function still2d(ch: string, i: number): void { const key = `${ch}-${i}${state.narrow ? '-t' : ''}`; if (key === posterKey || !STOPS[ch] || ch === 'taktik' || ch === 'ulang') return; posterKey = key; const im = new Image(); im.onload = () => { if (posterKey === key) $('poster').style.backgroundImage = `url("/poster/${key}.webp")`; }; im.src = `/poster/${key}.webp`; }
 function options(list: Option[]): void {
   const key = list.map((o) => o.key + o.ev).join(); if (key === optKey || !list.length) return; optKey = key;
   while (pilihan.children.length > list.length) pilihan.lastElementChild!.remove(); list.forEach((o, i) => { let li = pilihan.children[i] as HTMLElement | undefined; if (!li) { li = document.createElement('li'); li.append(document.createElement('span'), document.createElement('small'), document.createElement('b')); pilihan.append(li); } li.className = o.best ? 'pilih' : ''; li.style.setProperty('--v', String(Math.max(0, Math.min(1, o.ev / Math.max(0.01, list[0]!.ev))))); li.children[0]!.textContent = o.label; li.children[1]!.textContent = o.p >= 0 ? `${T.mind.chance} ${Math.round(o.p * 100)}%` : ''; li.children[2]!.textContent = num(o.ev, 3); });
@@ -117,8 +118,19 @@ const rest = (): Promise<void> => new Promise((ok) => { setTimeout(ok, 0); });
 const ambil = <T>(muat: () => Promise<T>): Promise<T> => muat().catch(() => new Promise((ok) => { setTimeout(ok, 1200); }).then(muat));
 async function light(): Promise<void> {
   if (!gl) { await plain(); return; }
-  // Teks dan gambar pembuka lebih dulu; 3D menyusul setelah halaman selesai dimuat.
-  if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true })); await rest();
+  // Teks dan gambar pembuka lebih dulu; 3D menyusul setelah halaman selesai dimuat dan senggang.
+  if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true })); await senggang();
+  if (!(await adaKartuGrafis())) { await plain(); return; }
+/** Tunggu sampai halaman senggang, paling lama satu detik. Safari belum punya requestIdleCallback. */
+const senggang = (): Promise<unknown> => new Promise((ok) => { if ('requestIdleCallback' in window) requestIdleCallback(ok, { timeout: 1000 }); else setTimeout(ok, 50); });
+/** Panggung 3D hanya untuk perangkat dengan kartu grafis. Namanya ditanyakan dari pekerja terpisah; peramban lama yang tidak bisa menjawab ditanya sekali lagi dari halaman. */
+async function adaKartuGrafis(): Promise<boolean> {
+  const nama = await new Promise<string>((ok) => {
+    const w = new Worker(new URL('./grafis-pekerja.ts', import.meta.url), { type: 'module' }), jawab = (n: string): void => { clearTimeout(batas); w.terminate(); ok(n); }, batas = setTimeout(jawab, 6000, '');
+    w.onmessage = (e) => jawab(String(e.data)); w.onerror = (e) => { e.preventDefault(); jawab(''); };
+  }) || penggambar(document.createElement('canvas'));
+  return nama !== '' && !LUNAK.test(nama);
+}
   const lines = [...document.querySelectorAll('#muat li')]; let n = 0; const say = (): void => { lines[n++]?.classList.add('on'); }; say();
   const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, tier = (navigator.hardwareConcurrency ?? 8) <= 4 || mem <= 3 ? 'low' : mem >= 8 && devicePixelRatio > 1.4 && !matchMedia('(pointer: coarse)').matches ? 'high' : 'mid';
   try {
@@ -132,8 +144,8 @@ async function light(): Promise<void> {
     dispatchEvent(new CustomEvent('nfc:siap'));
   } catch (e) { console.warn('Panggung 3D tidak bisa dimuat, halaman tampil dengan gambar.', e); await plain(); }
 }
-/** Versi tanpa WebGL: gambar diam per babak, papan taktik dan replay 2D. */
-async function plain(): Promise<void> { root.classList.add('siap', 'tanpa'); try { const { Flat2D } = await ambil(() => import('./flat2d')); const f = new Flat2D(layar); await f.load('/data/laga.bin'); flat = f; } catch (e) { console.warn('Replay tidak bisa dimuat.', e); } }
+/** Versi tanpa WebGL: gambar diam per babak, papan taktik dan replay 2D. Papan dan rekamannya baru diunduh begitu pengunjung mulai menggulir. */
+async function plain(): Promise<void> { root.classList.add('siap', 'tanpa'); if (scrollY < 1) await new Promise((ok) => addEventListener('scroll', ok, { once: true, passive: true })); try { const { Flat2D } = await ambil(() => import('./flat2d')); const f = new Flat2D(layar); await f.load('/data/laga.bin'); flat = f; } catch (e) { console.warn('Replay tidak bisa dimuat.', e); } }
 
 // --- Nama pengunjung ---
 const gabung = $<HTMLFormElement>('gabung'), nama = $<HTMLInputElement>('nama');

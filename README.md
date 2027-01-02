@@ -48,7 +48,7 @@ npm run dev
 | `src/data`, `public/data` | Data laga, musim, dan percobaan yang diekspor dari mesin simulasi |
 | `tests` | Interaksi, tata letak, aksesibilitas, kontras, dan versi cadangan |
 
-Tanpa WebGL, halaman memakai gambar diam dengan papan taktik dan replay 2D. Pengaturan gerak dikurangi dihormati, dan naskah lengkap tetap terbaca tanpa JavaScript atau saat skripnya gagal terunduh.
+Tanpa WebGL atau tanpa kartu grafis, halaman memakai gambar diam dengan papan taktik dan replay 2D. Yang kedua dikenali dari nama penggambar WebGL (`src/scripts/grafis.ts`), karena panggung 3D yang dihitung prosesor membuat halaman macet. Pengaturan gerak dikurangi dihormati, dan naskah lengkap tetap terbaca tanpa JavaScript atau saat skripnya gagal terunduh.
 
 ## Memasang di Vercel
 
