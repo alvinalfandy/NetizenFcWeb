@@ -12,7 +12,7 @@ if (semua || mau.includes('ikon')) {
   const alas = async (n, isi) => sharp({ create: { width: n, height: n, channels: 4, background: '#070f1f' } }).composite([{ input: await kecil(Math.round(n * isi)), gravity: 'centre' }]).png({ compressionLevel: 9, palette: true }).toBuffer();
   const ukuran = [16, 32, 48], png = await Promise.all(ukuran.map(kecil)); const kepala = Buffer.alloc(6 + 16 * png.length); kepala.writeUInt16LE(1, 2); kepala.writeUInt16LE(png.length, 4); let geser = kepala.length;
   png.forEach((b, i) => { const o = 6 + 16 * i; kepala.writeUInt8(ukuran[i], o); kepala.writeUInt8(ukuran[i], o + 1); kepala.writeUInt16LE(1, o + 4); kepala.writeUInt16LE(32, o + 6); kepala.writeUInt32LE(b.length, o + 8); kepala.writeUInt32LE(geser, o + 12); geser += b.length; });
-  simpan('favicon.ico', Buffer.concat([kepala, ...png])); simpan('apple-touch-icon.png', await alas(180, 0.78)); simpan('ikon-192.png', await kecil(192)); simpan('ikon-512.png', await kecil(512)); simpan('ikon-512-penuh.png', await alas(512, 0.62)); console.log('ikon selesai');
+  simpan('favicon.ico', Buffer.concat([kepala, ...png])); simpan('apple-touch-icon.png', await alas(180, 0.78)); simpan('ikon-96.png', await kecil(96)); simpan('ikon-192.png', await kecil(192)); simpan('ikon-512.png', await kecil(512)); simpan('ikon-512-penuh.png', await alas(512, 0.62)); console.log('ikon selesai');
 }
 
 if (semua || mau.includes('poster') || mau.includes('og')) {

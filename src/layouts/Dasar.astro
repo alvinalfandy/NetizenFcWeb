@@ -9,8 +9,8 @@ const site = Astro.site!.origin, url = site + path;
 const ld = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${site}/#situs`, url: site, name: 'NETIZEN FC', inLanguage: ['id', 'en'] },
-    { '@type': 'VideoGame', '@id': `${site}/#game`, name: 'NETIZEN FC', url: site, description: desc, genre: ['Football simulation', 'Sports management'], gamePlatform: 'Web browser', applicationCategory: 'Game', inLanguage: 'id', image: `${site}/og-${lang}.jpg`, softwareVersion: '0.1.0', author: { '@id': 'https://alvinalfandy.dev/#alvin' } },
+    { '@type': 'WebSite', '@id': `${site}/#situs`, url: `${site}/`, name: 'NETIZEN FC', alternateName: ['NetizenFC', 'netizenfc.web.id'], inLanguage: ['id', 'en'] },
+    { '@type': 'VideoGame', '@id': `${site}/#game`, name: 'NETIZEN FC', url: `${site}/`, description: desc, genre: ['Football simulation', 'Sports management'], gamePlatform: 'Web browser', applicationCategory: 'Game', inLanguage: 'id', image: `${site}/og-${lang}.jpg`, softwareVersion: '0.1.0', author: { '@id': 'https://alvinalfandy.dev/#alvin' } },
     { '@type': 'Person', '@id': 'https://alvinalfandy.dev/#alvin', name: 'Alvin Alfandy', url: 'https://alvinalfandy.dev' },
   ],
 };
@@ -27,7 +27,8 @@ const ld = {
     <meta name="theme-color" content="#070f1f" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/ikon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
