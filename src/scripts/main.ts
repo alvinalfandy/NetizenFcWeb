@@ -32,7 +32,12 @@ const heads = [...document.querySelectorAll<HTMLElement>('.bab .fase:not(.hero) 
 let fontsIn = false;
 function lines(force = false): void {
   if (!fontsIn) return; const key = `${innerWidth}x${innerHeight}`; if (key === lineKey && !force) return; lineKey = key;
-  const all = heads.map(({ h, src }) => {
+  for (const q of heads) q.lama = true; susun(heads.filter((q) => q.fase.classList.contains('on')));
+}
+/** Dipanggil tepat sebelum satu bagian tampil. Judulnya kembali rapat dulu, supaya tetap melebar saat muncul. */
+function siapkan(fase: HTMLElement): void { const daftar = fontsIn ? heads.filter((q) => q.lama && q.fase === fase) : []; if (!daftar.length) return; susun(daftar); for (const { h } of daftar) { h.style.transition = 'none'; void h.offsetWidth; h.style.transition = ''; } }
+function susun(daftar: typeof heads): void {
+  for (const q of daftar) q.lama = false; const all = daftar.map(({ h, src }) => {
     const words = src.flatMap((n) => (n instanceof HTMLElement ? [n.cloneNode(true) as HTMLElement] : n.textContent!.split(/(\s+)/).filter(Boolean).map((w) => (w.trim() ? Object.assign(document.createElement('span'), { textContent: w }) : ' ')))); for (const w of words) if (w instanceof HTMLElement && w.dataset.nama !== undefined) w.textContent = state.name;
     h.style.cssText = 'transition:none;font-stretch:74%'; h.replaceChildren(...words); return { h, words };
   });
@@ -84,7 +89,7 @@ function frame(now: number): void {
   // Panggung mengikuti babak 3D terdekat.
   let sc = chapters[0]!; for (const c of chapters) if (!c.flat && y + vh * 0.02 >= c.top - (c.el.previousElementSibling?.classList.contains('datar-bab') ? vh : 0)) sc = c;
   toScene(sc.key, now); if (wiping && now - wiping > 900) { wiping = 0; wipe.classList.remove('jalan'); }
-  for (const c of chapters) for (const f of c.phases) { const on = c.p >= f.a && c.p <= f.b && (c.p <= 1.0001 || f.b >= 1) && (f.b < 1 || c.p < 1.4) && (!stage || shown === c.key || !JUMPS.size || calm || c.flat); if (on !== f.on) { f.on = on; f.el.classList.toggle('on', on); } }
+  for (const c of chapters) for (const f of c.phases) { const on = c.p >= f.a && c.p <= f.b && (c.p <= 1.0001 || f.b >= 1) && (f.b < 1 || c.p < 1.4) && (!stage || shown === c.key || !JUMPS.size || calm || c.flat); if (on !== f.on) { f.on = on; if (on) siapkan(f.el); f.el.classList.toggle('on', on); } }
   bar.classList.toggle('ringkas', cur.flat); const busy = chapters.some((c) => FULL.has(c.key) && c.phases.some((f) => f.on)); bar.classList.toggle('sembunyi', busy || FULL.has(state.chapter) || (state.narrow && state.chapter === 'mesin') || (state.chapter === 'kredit' && sc.p > 0.5));
   const S = chapters.find((c) => c.key === shown)!; const raw = Math.max(0, Math.min(1, S.p)), [stop, still] = stopOf(shown, raw), frozen = calm || !stage; shownP = frozen ? still : raw; state.p = shownP; veil();
   if (stage && scenes) {
