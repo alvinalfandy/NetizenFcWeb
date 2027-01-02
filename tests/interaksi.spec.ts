@@ -123,9 +123,10 @@ test('suara: mati dari awal, menyala dan mati lewat tombol', async ({ page }) =>
 
 test('kartu pemain: terunduh sebagai JPG 1080×1350', async ({ page }) => {
   const masalah = await pantau(page); await buka(page); await page.fill('#nama', 'Dewi Ayu'); await ke(page, 'kredit', 0.9);
-  const [d] = await Promise.all([page.waitForEvent('download'), page.click('#simpan-kartu')]); expect(d.suggestedFilename()).toBe('netizen-fc-dewi-ayu.jpg');
+  // Tulisan "tersimpan" hanya tampil 2,6 detik, jadi ditunggu bersamaan dengan unduhannya.
+  const [d] = await Promise.all([page.waitForEvent('download'), expect(page.locator('#simpan-kartu')).toHaveText('Kartu tersimpan'), page.click('#simpan-kartu')]); expect(d.suggestedFilename()).toBe('netizen-fc-dewi-ayu.jpg');
   const isi = await readFile(await d.path()), m = await sharp(isi).metadata(); expect([m.format, m.width, m.height]).toEqual(['jpeg', 1080, 1350]); expect(isi.length).toBeGreaterThan(60_000);
-  await expect(page.locator('#simpan-kartu')).toHaveText('Kartu tersimpan'); await expect(page.locator('#simpan-kartu')).toHaveText('Simpan kartu pemain'); expect(masalah).toEqual([]);
+  await expect(page.locator('#simpan-kartu')).toHaveText('Simpan kartu pemain'); expect(masalah).toEqual([]);
 });
 
 test('ganti bahasa bolak-balik', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { chromium, expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { copy } from '../src/i18n/copy';
 import { buka, ke, pantau, SITUS } from './bantu';
@@ -11,6 +11,17 @@ test('tanpa WebGL: gambar diam, papan taktik dan replay 2D, kartu tetap terunduh
   await ke(page, 'ulang', 0.5); await page.click('#u-main'); const t = page.locator('#u-waktu'), a = Number(await t.inputValue()); await expect.poll(async () => Number(await t.inputValue())).toBeGreaterThan(a + 30); await page.click('#u-main');
   await ke(page, 'statistik', 0.9); await expect(page.locator('.seribu')).toBeVisible();
   await ke(page, 'kredit', 0.9); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#simpan-kartu')]); expect(d.suggestedFilename()).toBe('netizen-fc-alvin.jpg'); expect(masalah).toEqual([]);
+});
+
+test('tanpa kartu grafis: WebGL ada tapi digambar prosesor, jadi halaman memakai gambar diam', async () => {
+  const b = await chromium.launch({ channel: 'chrome', args: ['--disable-gpu', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  try {
+    const page = await b.newPage({ viewport: { width: 1280, height: 720 } }), masalah = await pantau(page), unduh: string[] = []; page.on('request', (r) => { if (/(stage|arena|scenes|flat2d)\.|laga\.bin/.test(r.url())) unduh.push(r.url()); });
+    await buka(page, 'http://127.0.0.1:4322/'); await expect(page.locator('html')).toHaveClass(/tanpa/); expect(unduh, 'panggung 3D dan rekaman tidak diunduh sebelum digulir').toEqual([]);
+    expect(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')), 'WebGL sebenarnya bisa dibuka').toBe(true);
+    await ke(page, 'mesin', 0.7); await expect.poll(() => page.locator('#poster').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('/poster/mesin-1'); await ke(page, 'taktik', 0.5); await expect(page.locator('.datar2d')).toBeVisible();
+    expect(unduh.filter((u) => /stage|arena|scenes/.test(u)), 'Three.js tidak perlu diunduh').toEqual([]); expect(masalah).toEqual([]);
+  } finally { await b.close(); }
 });
 
 test('WebGL gagal dibuka: halaman pindah ke gambar diam', async ({ page }) => {
@@ -79,7 +90,8 @@ test('SEO: meta, bahasa, gambar bagikan, sitemap, dan robots', async ({ page, re
     await page.goto(url); const isi = (s: string, a = 'content'): Promise<string | null> => page.locator(s).getAttribute(a);
     expect(await page.title()).toBe(copy[lang].meta.title); const d = (await isi('meta[name="description"]'))!; expect(d.length).toBeGreaterThan(70); expect(d.length).toBeLessThan(165);
     expect(await isi('link[rel="canonical"]', 'href')).toBe(`${SITUS}${url}`); for (const h of ['id', 'en', 'x-default']) await expect(page.locator(`link[hreflang="${h}"][rel="alternate"]`)).toHaveCount(1);
-    await expect(page.locator('h1')).toHaveCount(1); const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!); expect(ld['@graph'].map((g: { '@type': string }) => g['@type'])).toEqual(['WebSite', 'VideoGame', 'Person']);
+    await expect(page.locator('h1')).toHaveCount(1); const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!); expect(ld['@graph'].map((g: { '@type': string }) => g['@type'])).toEqual(['WebSite', 'VideoGame', 'Person']); expect(ld['@graph'][0].url).toBe(`${SITUS}/`);
+    const ikon = await sharp(await (await request.get((await isi('link[rel="icon"][type="image/png"]', 'href'))!)).body()).metadata(); expect([ikon.format, ikon.width, ikon.height], 'ikon untuk hasil pencarian: PNG, kelipatan 48').toEqual(['png', 96, 96]);
     const og = (await isi('meta[property="og:image"]'))!.replace(SITUS, ''), m = await sharp(await (await request.get(og)).body()).metadata(); expect([m.width, m.height]).toEqual([1200, 630]); expect(await isi('meta[property="og:image:alt"]')).toBeTruthy();
   }
   const w = JSON.parse(await ambil('/site.webmanifest')) as { icons: { src: string }[] }; for (const i of w.icons) expect((await request.get(i.src)).status(), i.src).toBe(200);
