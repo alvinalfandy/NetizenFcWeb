@@ -21,9 +21,13 @@ let vh = innerHeight;
 export const lenis = calm ? null : new Lenis({ lerp: 0.105, wheelMultiplier: 0.95, touchMultiplier: 1.2, prevent: (n) => n.closest?.('.menu, .gulung') !== null });
 
 function measure(): void { lines(); vh = document.querySelector<HTMLElement>('.pin')?.clientHeight ?? innerHeight; state.narrow = innerWidth < 721 || innerWidth / innerHeight < 0.85; const y = scrollY; for (const c of chapters) { const r = c.el.getBoundingClientRect(); c.top = r.top + y; c.h = r.height; } stage?.resize(); flat?.resize(); }
+/** Hitung tinggi asli satu bagian datar. Sebelum ini tingginya perkiraan, jadi letak babak di bawahnya belum pasti. */
+const datar = chapters.filter((c) => c.flat).map((c) => c.el), bentang = (el: HTMLElement): void => { if (el.classList.contains('utuh')) return; el.classList.add('utuh'); void el.offsetHeight; };
+// Dimuat ulang atau kembali dari halaman lain: peramban mengembalikan posisi gulir, jadi tinggi aslinya harus sudah ada.
+if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'navigate') datar.forEach(bentang);
 /** Gulir ke babak; `at` = seberapa dalam (0..1) supaya mendarat saat teksnya sudah ada. */
 export function go(id: string, at = -1, slow = false): void {
-  const el = document.getElementById(id); if (!el) return; const c = chapters.find((x) => x.key === id && x.el === el), y = c && !c.flat ? c.top + (c.h - vh) * (at >= 0 ? at : (c.phases[0]?.a ?? 0) + 0.03) : el.getBoundingClientRect().top + scrollY - (c ? 0 : 90);
+  const el = document.getElementById(id); if (!el) return; if (datar.some((x) => !x.classList.contains('utuh'))) { datar.forEach(bentang); measure(); } const c = chapters.find((x) => x.key === id && x.el === el), y = c && !c.flat ? c.top + (c.h - vh) * (at >= 0 ? at : (c.phases[0]?.a ?? 0) + 0.03) : el.getBoundingClientRect().top + scrollY - (c ? 0 : 90);
   if (lenis) lenis.scrollTo(y, { duration: slow ? 3.4 : Math.min(2.2, 0.8 + Math.abs(y - scrollY) / 14000), easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), force: true }); else scrollTo({ top: y, behavior: 'auto' });
 }
 document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null; if (!a || a.classList.contains('lewati')) return; const id = a.hash.slice(1); if (!document.getElementById(id)) return; e.preventDefault(); ($('menu') as HTMLDialogElement).close(); lenis?.start(); go(id); history.replaceState(null, '', a.hash); const t = document.getElementById(id)!; t.tabIndex = -1; t.focus({ preventScroll: true }); });
@@ -131,10 +135,9 @@ async function adaKartuGrafis(): Promise<boolean> {
   return nama !== '' && !LUNAK.test(nama);
 }
 async function light(): Promise<void> {
-  if (!gl) { await plain(); return; }
-  // Teks dan gambar pembuka lebih dulu; 3D menyusul setelah halaman selesai dimuat dan senggang.
-  if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true })); await senggang();
-  if (!(await adaKartuGrafis())) { await plain(); return; }
+  // Teks dan gambar pembuka lebih dulu. Bagian datar dan 3D menyusul setelah halaman selesai dimuat dan senggang.
+  if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true })); await document.fonts.ready; for (const el of datar) { await senggang(); bentang(el); } measure(); await senggang();
+  if (!gl || !(await adaKartuGrafis())) { await plain(); return; }
   const lines = [...document.querySelectorAll('#muat li')]; let n = 0; const say = (): void => { lines[n++]?.classList.add('on'); }; say();
   const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, tier = (navigator.hardwareConcurrency ?? 8) <= 4 || mem <= 3 ? 'low' : mem >= 8 && devicePixelRatio > 1.4 && !matchMedia('(pointer: coarse)').matches ? 'high' : 'mid';
   try {
