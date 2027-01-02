@@ -1,4 +1,6 @@
 // Hitungan kecil yang dipakai di mana-mana, tanpa Three.js.
+/** Beri peramban satu giliran untuk menggambar dan menanggapi sentuhan. */
+export const rest = (): Promise<void> => new Promise((ok) => { setTimeout(ok, 0); });
 export const clamp = (v: number, a = 0, b = 1): number => (v < a ? a : v > b ? b : v);
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const ss = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };

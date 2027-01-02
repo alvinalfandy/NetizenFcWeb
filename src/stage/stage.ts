@@ -7,7 +7,7 @@ import { NetizenBubble } from './bubble3d';
 import { Pitch } from './pitch';
 import { Players } from './players';
 import { type Actor, ENTITIES, loadReplay, newActor, type Replay } from './replay';
-import { damp, lerp, noiseTexture, rgb } from './util';
+import { damp, lerp, noiseTexture, rest, rgb } from './util';
 
 export interface Cam { p: [number, number, number]; t: [number, number, number]; fov: number; roll?: number; /** Geser gambar, pecahan setengah layar. */ sx?: number; sy?: number; /** Seberapa jauh sudut melebar di layar sempit, 0..1. */ wide?: number }
 interface MoodDef { sky: string; a: string; b: string; line: string; out: string; key: string; hemi: string; ground: string; rim: string; stand: string; dir: [number, number, number]; shadow: number; show: number; seat: number; lamp: number; tex: number; vig: number; fog: number; goal: string; net: number }
@@ -50,16 +50,16 @@ export class Stage {
     addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.ptr.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); }, { passive: true });
     this.resize();
   }
-  /** Susun isi stadion selangkah demi selangkah. `rest` memberi giliran ke halaman supaya gulir tidak tersendat selama memuat. */
-  async build(rest: () => Promise<void>): Promise<void> {
-    const { tier } = this, lamps = [new Vector3(0.62, 1, 0.5), new Vector3(-0.62, 1, -0.5), new Vector3(-0.55, 1, 0.62), new Vector3(0.55, 1, -0.62)].slice(0, tier === 'high' ? 4 : 2), noise = noiseTexture(256); await rest();
+  /** Susun isi stadion selangkah demi selangkah, dengan jeda di antaranya supaya gulir tidak tersendat selama memuat. */
+  async build(): Promise<void> {
+    const { tier } = this, lamps = [new Vector3(0.62, 1, 0.5), new Vector3(-0.62, 1, -0.5), new Vector3(-0.55, 1, 0.62), new Vector3(0.55, 1, -0.62)].slice(0, tier === 'high' ? 4 : 2), noise = await noiseTexture(256); await rest();
     this.pitch = new Pitch(this.light, this.time, noise); await rest();
     this.players = new Players(this.light, this.time, tier === 'low' ? 0.7 : 1, lamps); await rest();
     this.arena = new Arena(this.light, this.time, tier === 'low' ? 0.6 : 1); await rest();
     this.goals = new Goals(this.light, this.arena.u.uBulge); this.ball = new Ball(this.light); this.arcs = new Arcs(this.res, this.time); this.spots = new Spots(this.time); this.bubble = new NetizenBubble(this.light, this.time); this.bubble.mesh.visible = false;
     this.scene.add(this.pitch.mesh, this.arena.group, this.goals.group, this.spots.mesh, this.players.group, this.ball.group, this.arcs.mesh, this.bubble.mesh);
   }
-  async load(url: string): Promise<void> { this.replay = await loadReplay(url); this.ball.prepare(this.replay); this.players.dress(0); }
+  async load(url: string): Promise<void> { this.replay = await loadReplay(url); await rest(); this.ball.prepare(this.replay); this.players.dress(0); }
   /** Kompilasi semua shader di muka, paralel di driver, supaya tidak ada babak yang tersendat saat pertama tampil. */
   async warm(): Promise<void> { this.applyMood(); await this.renderer.compileAsync(this.scene, this.camera); }
 

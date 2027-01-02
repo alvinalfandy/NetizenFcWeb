@@ -1,5 +1,6 @@
 // Pembaca rekaman laga: membuka berkas padat dan memberi posisi semua orang pada tick mana pun, maju maupun mundur.
 import { gunzipSync } from 'fflate';
+import { rest } from './math';
 import { M, playerAt } from './ticks';
 
 export { M, playerAt };
@@ -28,8 +29,9 @@ export class Replay {
   ball!: Float32Array; owner!: Int8Array;
   private anims: { t: Int32Array; a: Uint8Array }[] = [];
 
-  constructor(gz: Uint8Array) {
-    const b = gunzipSync(gz);
+  /** Membaca seluruh rekaman, beberapa orang sekali jalan supaya halaman tetap menanggapi. */
+  async isi(gz: Uint8Array): Promise<this> {
+    const b = gunzipSync(gz); await rest();
     let p = 4;
     const u16 = (): number => { const v = b[p]! | (b[p + 1]! << 8); p += 2; return v; };
     const u32 = (): number => u16() + u16() * 65536;
@@ -44,6 +46,7 @@ export class Replay {
     };
     this.pos = new Float32Array(N * ENTITIES * 2); this.face = new Float32Array(N * ENTITIES); this.hop = new Float32Array(N * ENTITIES); this.flag = new Uint8Array(N * ENTITIES); this.stride = new Float32Array(N * ENTITIES);
     for (let e = 0; e < ENTITIES; e++) {
+      if (e % 4 === 3) await rest();
       track(N, (i, v) => { this.pos[(i * ENTITIES + e) * 2] = v * 0.02; });
       track(N, (i, v) => { this.pos[(i * ENTITIES + e) * 2 + 1] = v * 0.02; });
       let f = 0;
@@ -62,7 +65,7 @@ export class Replay {
         this.stride[k] = s;
       }
     }
-    this.ball = new Float32Array(T * 3); this.owner = new Int8Array(T);
+    await rest(); this.ball = new Float32Array(T * 3); this.owner = new Int8Array(T);
     for (let a = 0; a < 3; a++) track(T, (i, v) => { this.ball[i * 3 + a] = v / 100; });
     for (let i = 0; i < T; i++) this.owner[i] = (b[p++]! << 24) >> 24;
     const na = u32(); const at: number[] = []; let t = 0;
@@ -70,7 +73,7 @@ export class Replay {
     const list: [number, number][][] = Array.from({ length: ENTITIES }, () => []);
     const who = b.subarray(p, p + na); p += na;
     for (let i = 0; i < na; i++) list[who[i]!]!.push([at[i]!, b[p++]!]);
-    this.anims = list.map((l) => ({ t: Int32Array.from(l, (x) => x[0]), a: Uint8Array.from(l, (x) => x[1]) }));
+    this.anims = list.map((l) => ({ t: Int32Array.from(l, (x) => x[0]), a: Uint8Array.from(l, (x) => x[1]) })); return this;
   }
 
   /** Isi `out` dengan keadaan lapangan pada tick pecahan. */
@@ -112,5 +115,5 @@ const cubic = (a: number, b: number, c: number, d: number, t: number): number =>
 export async function loadReplay(url: string): Promise<Replay> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`Rekaman tidak terbaca: ${r.status}`);
-  return new Replay(new Uint8Array(await r.arrayBuffer()));
+  return new Replay().isi(new Uint8Array(await r.arrayBuffer()));
 }

@@ -1,5 +1,6 @@
 // Titik mulai halaman: gulir, babak, papan skor, lalu panggung 3D yang dimuat belakangan.
 import Lenis from 'lenis';
+import { rest } from '../stage/math';
 import { clockAt, M, scoreAt } from '../stage/ticks';
 import { calm, num, setName, state, T } from './state';
 import type { Flat2D } from './flat2d';
@@ -10,8 +11,8 @@ import MO from '../data/moments.json';
 import { setupBar } from './bar';
 import { setupTactics } from './tactics-ui';
 import { setupReplay } from './replay-ui';
-
 import { LUNAK, penggambar } from './grafis';
+
 const root = document.documentElement, $ = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
 const gl = root.classList.contains('gl'), moments = { before: MO.before, umpan: MO.umpan };
 interface Chapter { el: HTMLElement; key: string; flat: boolean; top: number; h: number; phases: { el: HTMLElement; a: number; b: number; on: boolean }[]; p: number }
@@ -27,8 +28,8 @@ export function go(id: string, at = -1, slow = false): void {
 }
 document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null; if (!a || a.classList.contains('lewati')) return; const id = a.hash.slice(1); if (!document.getElementById(id)) return; e.preventDefault(); ($('menu') as HTMLDialogElement).close(); lenis?.start(); go(id); history.replaceState(null, '', a.hash); const t = document.getElementById(id)!; t.tabIndex = -1; t.focus({ preventScroll: true }); });
 
-/** Judul babak melebar saat muncul. Barisnya dikunci pada lebar akhir supaya kata tidak melompat ke baris lain. */
-const heads = [...document.querySelectorAll<HTMLElement>('.bab .fase:not(.hero) .judul, .bab .judul.fase')].map((h) => ({ h, src: [...h.childNodes].map((n) => n.cloneNode(true)) })); let lineKey = '';
+/** Judul babak melebar saat muncul. Barisnya dikunci pada lebar akhir supaya kata tidak melompat ke baris lain. Judul di babak lain menunggu sampai tampil, supaya halaman tidak menghitung semuanya di awal. */
+const heads = [...document.querySelectorAll<HTMLElement>('.bab .fase:not(.hero) .judul, .bab .judul.fase')].map((h) => ({ h, fase: h.closest<HTMLElement>('.fase')!, lama: true, src: [...h.childNodes].map((n) => n.cloneNode(true)) })); let lineKey = '';
 let fontsIn = false;
 function lines(force = false): void {
   if (!fontsIn) return; const key = `${innerWidth}x${innerHeight}`; if (key === lineKey && !force) return; lineKey = key;
@@ -117,15 +118,8 @@ function options(list: Option[]): void {
 /** Tanpa WebGL jam pertandingan tetap jalan mengikuti gulir. */
 function fallbackTick(k: string, p: number): number { const r: Record<string, [number, number]> = { awal: [0, 40], kenalan: [43, 372], mesin: [3326, 3555], pikiran: [3555, 3700], taktik: [7200, 7240], laga: [10425, 10730], ulang: [10730, 10730], statistik: [15158, 15158], teknologi: [15158, 15158], kredit: [15034, 15158] }; const [a, b] = r[k] ?? [0, 0]; return a + (b - a) * p; }
 
-/** Beri peramban satu giliran untuk menggambar dan menanggapi sentuhan. */
-const rest = (): Promise<void> => new Promise((ok) => { setTimeout(ok, 0); });
 /** Bagian yang dimuat belakangan, dicoba sekali lagi kalau jaringan sempat putus. */
 const ambil = <T>(muat: () => Promise<T>): Promise<T> => muat().catch(() => new Promise((ok) => { setTimeout(ok, 1200); }).then(muat));
-async function light(): Promise<void> {
-  if (!gl) { await plain(); return; }
-  // Teks dan gambar pembuka lebih dulu; 3D menyusul setelah halaman selesai dimuat dan senggang.
-  if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true })); await senggang();
-  if (!(await adaKartuGrafis())) { await plain(); return; }
 /** Tunggu sampai halaman senggang, paling lama satu detik. Safari belum punya requestIdleCallback. */
 const senggang = (): Promise<unknown> => new Promise((ok) => { if ('requestIdleCallback' in window) requestIdleCallback(ok, { timeout: 1000 }); else setTimeout(ok, 50); });
 /** Panggung 3D hanya untuk perangkat dengan kartu grafis. Namanya ditanyakan dari pekerja terpisah; peramban lama yang tidak bisa menjawab ditanya sekali lagi dari halaman. */
@@ -136,12 +130,17 @@ async function adaKartuGrafis(): Promise<boolean> {
   }) || penggambar(document.createElement('canvas'));
   return nama !== '' && !LUNAK.test(nama);
 }
+async function light(): Promise<void> {
+  if (!gl) { await plain(); return; }
+  // Teks dan gambar pembuka lebih dulu; 3D menyusul setelah halaman selesai dimuat dan senggang.
+  if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true })); await senggang();
+  if (!(await adaKartuGrafis())) { await plain(); return; }
   const lines = [...document.querySelectorAll('#muat li')]; let n = 0; const say = (): void => { lines[n++]?.classList.add('on'); }; say();
   const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, tier = (navigator.hardwareConcurrency ?? 8) <= 4 || mem <= 3 ? 'low' : mem >= 8 && devicePixelRatio > 1.4 && !matchMedia('(pointer: coarse)').matches ? 'high' : 'mid';
   try {
     const fonts = Promise.all(['900 40px "Archivo"', 'italic 900 40px "Archivo"', '800 40px "Sofia Sans Semi Condensed"'].map((f) => document.fonts.load(f)));
     const [{ Stage }, { Scenes }] = await Promise.all([ambil(() => import('../stage/stage')), ambil(() => import('./scenes')), fonts]).then(([a, b]) => [a, b] as const); say();
-    const s = new Stage($<HTMLCanvasElement>('panggung'), tier); s.calm = calm; say(); await s.build(rest); await rest(); await s.load('/data/laga.bin'); say(); await rest();
+    const s = new Stage($<HTMLCanvasElement>('panggung'), tier); s.calm = calm; say(); await s.build(); await rest(); await s.load('/data/laga.bin'); say(); await rest();
     s.players.visitor = state.name; s.bubble.write(state.name); s.players.dress(0, true); await s.warm();
     const c = new Scenes(s, $('tanda')); s.onFrame = (dt, t) => c.run(shown, shownP, dt, t); stage = s; scenes = c; measure(); if (import.meta.env.DEV) Object.assign(window, { nfc: { stage: s, scenes: c, state, go, chapters } });
     s.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage = null; scenes = null; void plain(); });
