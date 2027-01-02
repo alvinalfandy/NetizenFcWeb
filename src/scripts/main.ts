@@ -15,7 +15,7 @@ import { LUNAK, penggambar } from './grafis';
 const root = document.documentElement, $ = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
 const gl = root.classList.contains('gl'), moments = { before: MO.before, umpan: MO.umpan };
 interface Chapter { el: HTMLElement; key: string; flat: boolean; top: number; h: number; phases: { el: HTMLElement; a: number; b: number; on: boolean }[]; p: number }
-const chapters: Chapter[] = [...document.querySelectorAll<HTMLElement>('[data-bab]')].map((el) => ({ el, key: el.dataset.bab!, flat: el.classList.contains('datar-bab'), top: 0, h: 0, p: 0, phases: [...el.querySelectorAll<HTMLElement>('.fase')].map((f) => { const [a, b] = f.dataset.at!.split(' ').map(Number); return { el: f, a: a!, b: b!, on: false }; }) }));
+const chapters: Chapter[] = [...document.querySelectorAll<HTMLElement>('[data-bab]')].map((el) => ({ el, key: el.dataset.bab!, flat: el.classList.contains('datar-bab'), top: 0, h: 0, p: 0, phases: [...el.querySelectorAll<HTMLElement>('.fase')].map((f) => { const [a, b] = f.dataset.at!.split(' ').map(Number); return { el: f, a: a!, b: b!, on: f.classList.contains('on') }; }) }));
 let vh = innerHeight;
 export const lenis = calm ? null : new Lenis({ lerp: 0.105, wheelMultiplier: 0.95, touchMultiplier: 1.2, prevent: (n) => n.closest?.('.menu, .gulung') !== null });
 

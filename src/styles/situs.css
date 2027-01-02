@@ -72,7 +72,7 @@ main { position: relative; z-index: 1; } .bab { position: relative; padding: 6re
 .bab .fase + .fase { margin-top: 3rem; }
 .js .bab { padding: 0; height: calc(var(--p) * 1svh); pointer-events: none; } .js .bab:not(#awal) { content-visibility: auto; /* Tingginya tetap, jadi babak yang jauh boleh tidak dihitung. */ } .js .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; } .js .bab .fase { margin: 0; }
 .js .fase { opacity: 0; transition: opacity .28s; } .js .fase.on { opacity: 1; transition: opacity .4s; } .js .fase.on :is(a, button, input, label, .gulung, .tab), .js .fase.on:is(a, button) { pointer-events: auto; }
-.js .fase .judul, .js .fase.judul, .js .aksi-kata { font-stretch: 62%; transition: font-stretch .9s var(--ease); } .js .fase.on .judul, .js .fase.on.judul { font-stretch: 74%; }
+.js .fase .judul, .js .fase.judul, .js .aksi-kata { font-stretch: 62%; transition: font-stretch .9s var(--ease); } .js .fase.on .judul, .js .fase.on.judul { font-stretch: 74%; } @starting-style { .js .hero.on .judul { font-stretch: 62%; } }
 .bab[data-nada='rumput'], .bab[data-nada='papan'] { color: var(--navy); }
 .js .kata { position: absolute; width: min(39rem, 47vw); top: 50%; transform: translateY(-50%); } .js .kiri { left: var(--tepi); } .js .kanan { right: var(--tepi); } .js .kata.atas { top: var(--atas); transform: none; } .js .kata.bawah { top: auto; bottom: var(--dasar); transform: none; }
 

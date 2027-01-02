@@ -57,7 +57,7 @@ const slots = xi.map(([no, name, pos]) => ({ no, name, pos, at: spot[pos === 'CB
     <!-- 1. Hero -->
     <section class="bab" id="awal" data-bab="awal" data-nada="malam" style="--p:260">
       <div class="pin">
-        <div class="hero fase" data-at="0 .2">
+        <div class="hero fase on" data-at="0 .2">
           <h1 class="judul">{t.hero.h.map((l) => <span>{l} </span>)}</h1>
           <p class="isi">{t.hero.p}</p>
           <form class="gabung" id="gabung" autocomplete="off">
@@ -66,8 +66,8 @@ const slots = xi.map(([no, name, pos]) => ({ no, name, pos, at: spot[pos === 'CB
             <button type="submit">{t.hero.cta}</button>
           </form>
         </div>
-        <p class="hero-catatan fase" data-at="0 .12">{t.hero.note}</p>
-        <a class="gulir fase" data-at="0 .06" href="#kenalan">{t.hero.scroll}</a>
+        <p class="hero-catatan fase on" data-at="0 .12">{t.hero.note}</p>
+        <a class="gulir fase on" data-at="0 .06" href="#kenalan">{t.hero.scroll}</a>
       </div>
     </section>
 
