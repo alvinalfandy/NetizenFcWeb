@@ -1,3 +1,6 @@
 @font-face { font-family: 'Archivo'; src: url('../fonts/archivo.woff2') format('woff2'); font-weight: 600 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Archivo'; src: url('../fonts/archivo-italic.woff2') format('woff2'); font-weight: 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Sofia Sans Semi Condensed'; src: url('../fonts/sofia.woff2') format('woff2'); font-weight: 400 800; font-style: normal; font-display: swap; }
+/* Huruf sementara dari perangkat, disetel selebar huruf asli supaya baris tidak bergeser saat huruf asli selesai diunduh. */
+@font-face { font-family: 'Archivo sementara'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold'), local('Arial'), local('Roboto'); font-weight: 600 900; size-adjust: 85%; }
+@font-face { font-family: 'Sofia sementara'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Roboto'), local('Roboto-Regular'); font-weight: 400 800; size-adjust: 91%; }
